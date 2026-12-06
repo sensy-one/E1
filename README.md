@@ -1,137 +1,144 @@
+<a href="https://sensy-one.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg"><img alt="Sensy-One" src=".github/logo-light.svg" height="40"></picture></a>
 
-## 🚀 See More. Sense More. Automate Like Never Before.
+# E1
 
-![Sensy-One Banner](https://github.com/sensy-one/E1/blob/main/assets/images/banner-e1.jpg)
+[![Firmware](https://img.shields.io/github/v/release/sensy-one/E1?style=for-the-badge&label=firmware&color=2EA44F)](https://github.com/sensy-one/E1/releases/latest) [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-ESPHome-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)](#get-started) [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2FTB78Wprn66%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge)](https://discord.com/invite/TB78Wprn66)
 
-Introducing the Sensy-One E1 – the smallest and most powerful mmWave sensor on the market.
-After months of prototyping, fine-tuning the firmware, and testing, we have developed a sensor that sets a new performance standard. The E1 delivers near-instant motion detection, exceptional accuracy, and seamless Home Assistant integration. [Explore on YouTube](https://www.youtube.com/watch?v=tJVh7_wXfik)
+## Welcome
 
-## ✨ Standout Specs
+The E1 tells Home Assistant when someone is in the room, even when they sit still, and where they are. It connects locally to Home Assistant over a wired Ethernet cable, so there is no Wi-Fi to set up. You draw the zones that matter, and each zone gets its own presence, movement and target count.
 
-**Instant Home Assistant Integration**  
+This repository holds the firmware and the setup guide.
 
-Power it up, plug it in — and it just works. The E1 connects instantly to Home Assistant over wired Ethernet using PoE or Ethernet + USB-C 5V. No wireless setup, no BLE, no hassle. Just reliable, rock-solid integration from the moment it powers on.
+> [!IMPORTANT]
+> The E1 is no longer sold. We keep supporting it: this firmware stays maintained and updated for every owner. Our current sensors are the [S1 Basic](https://sensy-one.com/products/s1-basic), [S1 Pro (WiFi)](https://sensy-one.com/products/s1-pro-multi-sense-1) and [E1 Pro (PoE-WiFi)](https://sensy-one.com/products/e1-pro-multi-sense).
 
-**Precision Motion Tracking**  
+## Get started
 
-Track up to three targets simultaneously in real time. The Hi-Link LD2450 accurately detects X and Y coordinates, movement speed, and more, with a 6-meter range, 120° field of view, and a 35° pitch angle. Whether detecting subtle movements or following dynamic motion, you can count on precise, reliable performance.
+### What you need
 
-**Customizable Detection Zones**  
+- An Ethernet cable from a PoE switch or PoE injector. Without PoE, an Ethernet cable and a 5 V USB-C power supply.
+- A router or switch on your network with DHCP turned on. Most routers do this by default.
+- Home Assistant with the ESPHome integration, on the same local network as the E1.
 
-Our sensor offers flexible monitoring with up to 3 customizable detection zones and one exclusion zone. Each detection zone includes three dedicated sensors that measure movement, presence, and target count, providing detailed insights into activity. Adjustable motion thresholds and timeouts allow you to fine-tune the sensor’s sensitivity and response, ensuring optimal performance in any environment.
+### 1. Power on
 
-**Power-Packed Performance**  
+1. Plug the Ethernet cable into the E1 and into your router, switch or PoE injector.
+2. With a PoE switch or PoE injector, the Ethernet cable powers the sensor. Without PoE, also connect the 5 V USB-C power supply.
+3. Wait while the sensor starts.
 
-At its core, the E1 runs on an ESP32-S3 with a dedicated PoE module, delivering dual-core processing power and real-time data handling — all over wired Ethernet. Expect lightning-fast response times, ultra-reliable automations, and rock-solid performance without relying on Wi-Fi.
+### 2. Connect to your network
 
-**Compact Design**  
+There is nothing to set up. The E1 has no Wi-Fi, no access point and no setup page. The sensor gets its IP address from your router and appears on your network as `sensy-one-xxxxxx`, where the last six characters come from its MAC address.
 
-Measuring just 25 mm × 30 mm × 75 mm, the E1 proves that powerful sensing doesn’t need a big footprint. It comes with a Command™ Velcro Strip for quick, flexible mounting — no screws, no drilling.
+1. Open your router's list of connected devices and find `sensy-one-xxxxxx`. Note its IP address.
 
-## ⚡ From Power On to Home Assistant
+If the E1 does not show up, check that the Ethernet link is active on your router or switch and that the sensor has power.
 
-Powering the E1 is as simple as plugging it in via PoE or using Ethernet + USB-C 5V. No wireless setup, no configuration portals — just plug and go. As soon as the E1 powers on and is connected to your network, it automatically appears in Home Assistant under Devices and Services as Discovered. Click Add, and you’re ready to automate.
+You can also open `http://<sensor-ip>` in your browser on the same network. It shows the sensor's own web page with its live values. You use this page later to update the firmware by hand.
 
-## 📊 Real-Time Visualization with Plotly Graph Card
+### 3. Add to Home Assistant
 
-Add an interactive map to your Home Assistant dashboard. The Plotly Graph Card automatically displays live target positions, speeds, and any zones you’ve configured. Offering at-a-glance insights into every movement.
+1. In Home Assistant, go to **Settings > Devices & services**.
+2. Under **Discovered**, find the ESPHome device named **Sensy One** followed by six characters from its MAC address, and select **Add**.
+3. Confirm. Home Assistant does not ask for an encryption key, because the firmware does not use one.
+4. Choose an area for the sensor and select **Finish**.
+5. The device page shows manufacturer **Sensy-One** and model **E1 mmWave Sensor**. On the device page you see **Any Presence**, **Any Movement** and **All Targets Count** for the whole room, plus the position, speed and state of each person it tracks. The zone entities stay inactive until you draw zones in [step 4](#4-draw-your-zones). Setup is complete.
 
-**Install HACS and the Plotly Graph Card**  
-- If you haven’t already installed HACS, follow the [Official instructions](https://www.hacs.xyz/docs/use/download/download/).
-- Once HACS is installed, open it in Home Assistant.
-- Search for and install the **Plotly Graph Card** integration.
+If the sensor is not discovered, select **Add integration**, choose **ESPHome** and enter the sensor's IP address. You find the IP address in your router's list of connected devices. You noted it in [step 2](#2-connect-to-your-network).
 
-**Add a Custom Plotly Graph Card**  
-- Go to your Home Assistant dashboard and click **Edit Dashboard**.
-- Select **Add Card** and choose **Plotly Graph Card**.
-- Click **Show Code Editor** to open the YAML configuration editor.
-- Copy and paste the custom configuration from the [Git repository](https://github.com/sensy-one/E1/blob/main/assets/config/) into the editor.
+This can happen when Home Assistant and the E1 are on different networks or VLANs.
 
-**Replace the Placeholder IDs**  
-- Use your text editor’s find & replace feature (usually **Ctrl+F** on Windows or **Command+F** on Mac) to locate any `replace_me` placeholders in the YAML configuration.
-- Replace them with your sensor name. By default, this might be `sensy_one_1617c8`. If you renamed the sensor (e.g., “Living Room”), use `living_room`.
-- If you see a **Visual editor not supported** message, you can safely ignore it. This is normal for custom cards.
+The **ESP32 | IP** entity shows the sensor's IP address, which you need for a manual update.
 
-## 📍 Get in the Zone
+### 4. Draw your zones
 
-The E1 now supports up to 3 detection zones and 1 exclusion zone — all configurable as custom polygons with up to 8 points each.
-Instead of adjusting multiple number entities, you can now set zones visually using the Zone Editor tool:
+The E1 has three detection zones and one exclusion zone. Each detection zone reports its own presence, movement and target count, so your desk, sofa or bed can each trigger their own automations. Use the exclusion zone for things that move on their own, such as a fan or a curtain. The sensor ignores everything inside it.
 
-> Note: A new and improved Zone Editor Add-on for Home Assistant is now available!
-You can find it [here](https://github.com/sensy-one/home-assistant-addons) and follow the installation guide. The steps below describe the manual (legacy) method, which you can still use if you prefer.
+In Home Assistant, use the [Zone Editor](https://github.com/sensy-one/home-assistant-addons). In the add-on store it is listed as **S1 Zone editor**. This is the same tool. The add-on needs Home Assistant OS or a Supervised install, and at least one floor in Home Assistant. Create floors under **Settings > Areas, labels & zones**.
 
-**How to use the Zone Editor**
-- Download the [zone_editor.html](https://github.com/sensy-one/E1/tree/main/assets/config) file.
-- Open the Zone Editor on a desktop computer using any modern browser (Chrome, Edge, Firefox, Safari).
-- In the Zone Editor, enter the IP address of your E1 sensor (the same one you see in Home Assistant).
-- Select which zone you want to configure (Zone 1, Zone 2, Zone 3, or Exclusion).
-- Click directly on the radar canvas to place up to 8 points and draw the shape of your zone.
-- Save your configuration — it will be applied immediately to your device.
+Install the Zone Editor:
 
-> Note: Make sure your desktop is connected to the same network as your Home Assistant / Sensor.
+1. Open [Add the Sensy-One add-on repository to Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsensy-one%2Fhome-assistant-addons) and confirm, or add it by hand:
+   1. In Home Assistant, go to **Settings > Add-ons > Add-on Store**.
+   2. Open the menu (three dots, top right), select **Repositories**, add `https://github.com/sensy-one/home-assistant-addons` and close the dialog.
+2. Find **S1 Zone editor** in the **Sensy One Add-ons** section and select **Install**.
+3. Select **Start** and turn on **Show in sidebar**.
 
-> Tip: If you run into trouble, you can always have a look at the [YouTube video](https://www.youtube.com/watch?v=raLACrPG8EM) for guidance.
+Draw the zones:
 
-## 🔄 Firmware on the Fly
+1. Open **S1 Zone editor** from the sidebar, open the **Device** list and select your E1. **Live Targets** shows the people it detects right now.
+2. Select **Zone 1**, **Zone 2**, **Zone 3** or **Exclusion Zone**.
+3. Click on the map to add points, up to eight per zone. Drag a point to move it, click an edge to add a point, and right-click a point to remove it. A zone needs at least three points to work.
+4. Select **Save**. The zones are written to the sensor, so they keep working after a restart and when the Zone Editor is closed.
+5. Walk through the room and check the result in **Live Targets**. Your zones are active.
 
-Keep your sensor up to date with regular OTA updates. We continuously refine performance and add new functionalities to keep your sensor reliable and current.
+If left and right look swapped in the Zone Editor, turn on **RADAR | Flip Y Axis** on the device page in Home Assistant.
 
-**Install OTA Updates**  
-- Download the latest OTA firmware from the [releases](https://github.com/sensy-one/E1/releases).
-- Go to **Devices and Services** and select **ESPHome**. Choose the sensor you want to update.  
-- Under **Device Info**, click **Visit** to open the sensor’s web server.
-- Scroll down to the **OTA Update**, choose the downloaded firmware file, and click **Update**.  
-  *(If the update page times out, simply refresh the page.)*
+The Zone Editor also supports the E1. If the E1 is not listed, check that its Target X and Y entities are enabled and that you have not renamed its entity IDs.
 
-> Note: If you’re upgrading from firmware version v1.0.0 to v1.1.0 or higher, you’ll need a one-time factory firmware installation because we’ve switched frameworks. After that, OTA updates will work again as usual.  
+<details>
+<summary>Optional: Run the Zone Editor in Docker</summary>
 
-## ⚙️ Build Your Own Solution
+If your Home Assistant runs without add-ons, for example Home Assistant Container, run the Zone Editor as a Docker container instead. Follow the Docker steps in the [Zone Editor](https://github.com/sensy-one/home-assistant-addons) repository, then open `http://<docker-host-ip>:8099` in your browser.
 
-For advanced users looking to create custom firmware, simply integrate the settings below into your yaml.
+</details>
 
-```yaml
-esp32:
-  board: esp32-s3-devkitc-1
-  framework:
-    type: arduino
-    version: 2.0.9
+## Firmware updates
 
-ethernet:
-  type: W5500
-  mosi_pin: GPIO11
-  miso_pin: GPIO12
-  clk_pin: GPIO13
-  cs_pin: GPIO14
-  reset_pin: GPIO9
-  interrupt_pin: GPIO10
-  clock_speed: 25MHz
+> [!WARNING]
+> Keep the E1 powered until it has restarted on the new firmware.
 
-uart:
-  id: uart_ld2450
-  tx_pin: GPIO37
-  rx_pin: GPIO38
-  baud_rate: 256000
-  parity: NONE
-  stop_bits: 1
-```
+New firmware is published on the [Releases page](https://github.com/sensy-one/E1/releases). An update in Home Assistant or from the web page keeps your settings and zones.
 
-## 🔧 Troubleshooting
+### Update in Home Assistant
 
-Even the most cutting-edge tech can have its off moments. If your sensor isn’t performing exactly as expected, don’t worry. A quick factory reset might be all you need for a fresh start.
+This needs firmware v1.2.6 or newer. The E1 checks GitHub for a new release every 6 hours, so it needs internet access.
 
-**Install Factory Firmware**  
-- Download the latest factory firmware from the [releases](https://github.com/sensy-one/E1/releases).
-- Plug the sensor into your PC via USB-C.  
-- Open the [Official ESPHome Web Wizard](https://web.esphome.io/?dashboard_wizard).  
-- Click **Connect** and select the appropriate COM port for your sensor.  
-- Click **Install**, choose the downloaded firmware file, and click **Install** once more.
+1. When an update is available, Home Assistant shows it under **Settings > Updates** and on the device page as **ESP32 | Firmware Update**.
+2. Select the update and then **Install**. Nothing is installed until you do.
+3. Wait until the sensor restarts. **ESP32 | Firmware Update** on the device page now shows the new version.
 
-## 💬 Let's Connect
+On v1.1.0 to v1.2.5, do one update by hand first: see **Optional: Update by hand from the web page** under [Other ways to update](#other-ways-to-update). On v1.0.x, use **Optional: Recover or update over USB** once. After that, updates appear in Home Assistant.
 
-Your feedback fuels our innovation. Whether you're encountering a hiccup or have a brilliant idea to share, we're here to listen.
+### Other ways to update
 
-**Discord:**  
-- Chat with our community and get instant help on our [Discord server](https://discord.gg/TB78Wprn66).
+<details>
+<summary>Optional: Update by hand from the web page</summary>
 
-**GitHub Issues:**   
-- Encountered a bug or have a suggestion? Report it on our [GitHub Issues page](https://github.com/sensy-one/E1/issues).
+This needs firmware v1.1.0 or newer.
+
+1. Download the file ending in `.firmware.ota.bin` from the [latest release](https://github.com/sensy-one/E1/releases/latest).
+2. Open the sensor's web page: in Home Assistant, go to **Settings > Devices & services > ESPHome**, select the E1 and select **Visit**, or open `http://<sensor-ip>` in your browser.
+3. Under **OTA Update**, choose the file and select **Update**.
+4. Wait until the sensor restarts. If the page stops responding, refresh it. In Home Assistant, **ESP32 | Firmware Update** on the device page now shows the new version.
+
+</details>
+
+<details>
+<summary>Optional: Recover or update over USB</summary>
+
+> [!CAUTION]
+> A factory install can erase your zones.
+
+Use this if the sensor no longer starts or cannot be reached over the network. Use it once if you come from firmware v1.0.x: version v1.1.0 moved to a new framework.
+
+1. Download the file ending in `.firmware.factory.bin` from the [latest release](https://github.com/sensy-one/E1/releases/latest).
+2. Disconnect the Ethernet cable and power from the E1.
+3. Connect the E1 to your computer with a USB-C data cable. Some cables only charge.
+4. Open [ESPHome Web](https://web.esphome.io/) in Chrome or Edge, select **Connect** and choose the serial port of the sensor.
+5. Select **Install**, choose the `.firmware.factory.bin` file and wait until it finishes.
+6. Disconnect the USB-C data cable and connect the E1 to Ethernet and power again.
+7. If the sensor still shows in Home Assistant after it restarts, you are done. Otherwise add it again as in [step 3](#3-add-to-home-assistant), and redraw your zones if they are gone.
+
+You do not need an ESPHome setup for this. ESPHome Web is only used to write the file.
+
+</details>
+
+---
+
+Questions or ideas? Join the community on Discord or open an [issue](../../issues).
+
+[![Join our Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2FTB78Wprn66%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Join%20our%20Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge)](https://discord.com/invite/TB78Wprn66)
+
+[sensy-one.com](https://sensy-one.com) · [Licence](LICENSE)
